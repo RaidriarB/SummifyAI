@@ -11,6 +11,12 @@ API_KEY = os.getenv('API_KEY', '')
 # API类型，可选值：'deepseek'、'claude'或'openai'
 API_TYPE = os.getenv('API_TYPE', 'deepseek').lower()
 
+# 可选：自定义中转 / 代理 API 地址（留空则使用官方默认地址）
+API_BASE_URL = os.getenv('API_BASE_URL', '').strip()
+DEEPSEEK_BASE_URL = os.getenv('DEEPSEEK_BASE_URL', '').strip()
+OPENAI_BASE_URL = os.getenv('OPENAI_BASE_URL', '').strip()
+CLAUDE_BASE_URL = os.getenv('CLAUDE_BASE_URL', '').strip()
+
 # 可选：模型名称覆盖
 DEEPSEEK_MODEL = os.getenv('DEEPSEEK_MODEL', 'deepseek-chat')
 OPENAI_MODEL = os.getenv('OPENAI_MODEL', 'gpt-4o')

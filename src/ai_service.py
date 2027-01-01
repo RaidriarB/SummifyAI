@@ -23,6 +23,18 @@ def _call_with_retries(fn, api_type):
             _sleep_with_backoff(attempt)
     raise last_error
 
+def _resolve_base_url(api_type, default=None):
+    """按提供商优先级解析自定义 API 中转地址。"""
+    provider_attr = f"{api_type.upper()}_BASE_URL"
+    provider_url = (getattr(config, provider_attr, "") or "").strip()
+    if provider_url:
+        return provider_url
+    global_url = (getattr(config, "API_BASE_URL", "") or "").strip()
+    if global_url:
+        return global_url
+    return default
+
+
 def _call_deepseek_api(text, api_key, prompt):
     """
     调用DeepSeek API进行文本处理
@@ -35,7 +47,8 @@ def _call_deepseek_api(text, api_key, prompt):
     Returns:
         str: API返回的处理结果
     """
-    client = OpenAI(api_key=api_key, base_url="https://api.deepseek.com")
+    base_url = _resolve_base_url("deepseek", "https://api.deepseek.com")
+    client = OpenAI(api_key=api_key, base_url=base_url)
     response = client.chat.completions.create(
         model=config.DEEPSEEK_MODEL,
         messages=[
@@ -65,7 +78,11 @@ def _call_claude_api(text, api_key, prompt):
     except Exception as e:
         raise RuntimeError("未安装 anthropic 依赖，无法使用 Claude API") from e
 
-    client = anthropic.Anthropic(api_key=api_key)
+    base_url = _resolve_base_url("claude")
+    client_kwargs = {"api_key": api_key}
+    if base_url:
+        client_kwargs["base_url"] = base_url
+    client = anthropic.Anthropic(**client_kwargs)
     response = client.messages.create(
         model=config.CLAUDE_MODEL,
         max_tokens=config.MODEL_MAX_TOKENS,
@@ -89,7 +106,11 @@ def _call_openai_api(text, api_key, prompt):
     Returns:
         str: API返回的处理结果
     """
-    client = OpenAI(api_key=api_key)
+    base_url = _resolve_base_url("openai")
+    client_kwargs = {"api_key": api_key}
+    if base_url:
+        client_kwargs["base_url"] = base_url
+    client = OpenAI(**client_kwargs)
     response = client.chat.completions.create(
         model=config.OPENAI_MODEL,  # 默认使用GPT-4o模型，可根据需要调整
         messages=[
